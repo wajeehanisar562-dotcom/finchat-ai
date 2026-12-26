@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinChat AI</title>
+<style>
+body{font-family:Arial;background:#0f172a;color:white;margin:0;padding:15px}
+h1{color:#38bdf8;text-align:center}
+#chat{height:65vh;overflow:auto;background:#1e293b;padding:12px;border-radius:12px}
+.msg{margin:10px;padding:10px;border-radius:10px;max-width:85%}
+.user{background:#2563eb;margin-left:auto}
+.bot{background:#334155}
+input{width:72%;padding:13px;border-radius:10px;border:none}
+button{padding:13px;background:#38bdf8;border:none;border-radius:10px;font-weight:bold}
+.chip{background:#334155;color:white;margin:4px;padding:8px}
+</style>
+</head>
+<body>
+<h1>🤖 FinChat AI</h1>
+<p style="text-align:center">Ask about Apple, Microsoft & Tesla finances</p>
+<div>
+<button class="chip" onclick="ask('What was Apple revenue in 2024?')">Apple revenue 2024</button>
+<button class="chip" onclick="ask('Compare Microsoft and Tesla net income in 2023')">Compare income</button>
+<button class="chip" onclick="ask('Which company had highest revenue in 2024?')">Highest revenue</button>
+</div>
+<div id="chat"></div><br>
+<input id="q" placeholder="Type your question...">
+<button onclick="send()">Send</button>
+<script>
+const data={
+apple:{name:"Apple",revenue:{2021:365.8,2022:394.3,2023:383.3,2024:391.0},income:{2021:94.7,2022:99.8,2023:97.0,2024:93.7}},
+microsoft:{name:"Microsoft",revenue:{2021:168.1,2022:198.3,2023:211.9,2024:245.1},income:{2021:61.3,2022:72.7,2023:72.4,2024:88.1}},
+tesla:{name:"Tesla",revenue:{2021:53.8,2022:96.8,2023:96.8,2024:97.7},income:{2021:5.5,2022:12.6,2023:15.0,2024:7.1}}
+};
+function add(t,c){chat.innerHTML+=`<div class="msg ${c}">${t}</div>`;chat.scrollTop=chat.scrollHeight}
+function answer(s){
+s=s.toLowerCase();
+let year=(s.match(/202[1-4]/)||[2024])[0];
+let metric=s.includes("income")||s.includes("profit")?"income":"revenue";
+let label=metric=="income"?"net income":"total revenue";
+let found=Object.keys(data).filter(k=>s.includes(k));
+if(s.includes("highest")||s.includes("sab se zyada")){
+let best=Object.values(data).sort((a,b)=>b[metric][year]-a[metric][year])[0];
+return `In ${year}, ${best.name} had the highest ${label}: $${best[metric][year]} billion.`;
+}
+if(found.length>=2){
+return found.map(k=>`${data[k].name} ${label} in ${year} was $${data[k][metric][year]} billion.`).join("<br>");
+}
+if(found.length==1){
+let c=data[found[0]];
+let prev=c[metric][year-1];
+let change=prev?` It ${c[metric][year]>=prev?"increased":"decreased"} from $${prev} billion in ${year-1}.`:"";
+return `${c.name}'s ${label} in ${year} was $${c[metric][year]} billion.`+change;
+}
+return "Please ask about Apple, Microsoft or Tesla. Example: What was Tesla revenue in 2023?";
+}
+function ask(t){add(t,"user");setTimeout(()=>add(answer(t),"bot"),400)}
+function send(){if(q.value.trim()){ask(q.value);q.value=""}}
+add("Hello! I am FinChat AI. Ask me about Apple, Microsoft or Tesla revenue and net income from 2021 to 2024.","bot");
+</script>
+</body>
+</html>
